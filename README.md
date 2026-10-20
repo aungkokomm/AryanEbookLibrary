@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Every book on every drive, in one library that reads them all.</b><br>
-  A fast, good-looking eBook library and reader for Windows. Free, open source, and it works offline.
+  A fast, good-looking eBook library and reader for Windows. Free, open source, and it works offline. Fall in love reading on PC again! 
 </p>
 
 <p align="center">
