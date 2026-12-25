@@ -126,23 +126,21 @@
                                 <!-- Rows of buttons, not lists: a list opened inside this menu closed again without choosing -->
                                 <StackPanel Spacing="6">
                                     <TextBlock Text="Font" />
-                                    <Grid x:Name="FontChoices" ColumnSpacing="4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
-                                        </Grid.ColumnDefinitions>
-                                        <ToggleButton Tag="book" Checked="OnTextChoiceChecked" Unchecked="OnTextChoiceUnchecked" HorizontalAlignment="Stretch" Height="32" Padding="0"
-                                                      AutomationProperties.Name="Font: the book's own" ToolTipService.ToolTip="The book's own font">
-                                            <FontIcon Glyph="&#xE736;" FontSize="16" />
-                                        </ToggleButton>
-                                        <ToggleButton Grid.Column="1" Tag="serif" Checked="OnTextChoiceChecked" Unchecked="OnTextChoiceUnchecked" HorizontalAlignment="Stretch" Height="32" Padding="0"
-                                                      AutomationProperties.Name="Font: serif" ToolTipService.ToolTip="Serif">
-                                            <TextBlock Text="Aa" FontFamily="Georgia" FontSize="16" />
-                                        </ToggleButton>
-                                        <ToggleButton Grid.Column="2" Tag="sans" Checked="OnTextChoiceChecked" Unchecked="OnTextChoiceUnchecked" HorizontalAlignment="Stretch" Height="32" Padding="0"
-                                                      AutomationProperties.Name="Font: sans-serif" ToolTipService.ToolTip="Sans-serif">
-                                            <TextBlock Text="Aa" FontFamily="Segoe UI" FontSize="16" />
-                                        </ToggleButton>
-                                    </Grid>
+                                    <!-- A button with a menu: every font installed on this PC, next to the book's own and the two fallbacks -->
+                                    <Button x:Name="FontButton" HorizontalAlignment="Stretch" Height="32" Padding="10,0,8,0" HorizontalContentAlignment="Stretch"
+                                            AutomationProperties.Name="Font">
+                                        <Button.Flyout>
+                                            <MenuFlyout x:Name="FontMenu" Placement="BottomEdgeAlignedLeft" />
+                                        </Button.Flyout>
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="FontLabel" Text="The book's own font" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="12" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
                                 </StackPanel>
                                 <StackPanel Spacing="6">
                                     <TextBlock Text="Line spacing" />

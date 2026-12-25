@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using AryanEbookLibrary.Models;
 using AryanEbookLibrary.Services;
 using AryanEbookLibrary.Services.Metadata;
+using Microsoft.Graphics.Canvas.Text;
 using Microsoft.UI.Input;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -79,7 +80,7 @@ public sealed partial class EpubReaderView : UserControl, IReaderView
         ShowFontSize();
         _flow = settings.ReaderFlow == "scrolled" ? "scrolled" : "paginated";
         (_flow == "scrolled" ? ScrollRadio : PagesRadio).IsChecked = true;
-        Select(FontChoices, settings.ReaderFont, "book");
+        BuildFontMenu(settings.ReaderFont);
         Select(SpacingChoices, settings.ReaderLineSpacing, "normal");
         Select(WidthChoices, settings.ReaderTextWidth, "medium");
         JustifySwitch.IsOn = settings.ReaderJustify;
@@ -632,7 +633,6 @@ public sealed partial class EpubReaderView : UserControl, IReaderView
     {
         if (_settingUp) return;
         var s = AppServices.Settings;
-        s.ReaderFont = Picked(FontChoices, "book");
         s.ReaderLineSpacing = Picked(SpacingChoices, "normal");
         s.ReaderTextWidth = Picked(WidthChoices, "medium");
         s.ReaderJustify = JustifySwitch.IsOn;
@@ -664,6 +664,58 @@ public sealed partial class EpubReaderView : UserControl, IReaderView
 
     private static string Picked(Panel row, string fallback) =>
         row.Children.OfType<ToggleButton>().FirstOrDefault(b => b.IsChecked == true)?.Tag as string ?? fallback;
+
+    // ---- font: the book's own, the two fallbacks, then every font installed on this PC ----
+
+    private void BuildFontMenu(string current)
+    {
+        FontMenu.Items.Clear();
+        FontMenu.Items.Add(FontItem("The book's own font", "book"));
+        FontMenu.Items.Add(FontItem("Serif (Georgia)", "serif"));
+        FontMenu.Items.Add(FontItem("Sans-serif (Segoe UI)", "sans"));
+        FontMenu.Items.Add(new MenuFlyoutSeparator());
+        foreach (var family in InstalledFontFamilies()) FontMenu.Items.Add(FontItem(family, family));
+        ShowFontName(current);
+    }
+
+    private MenuFlyoutItem FontItem(string text, string value)
+    {
+        var item = new MenuFlyoutItem { Text = text, Tag = value };
+        item.Click += OnFontPick;
+        return item;
+    }
+
+    private void OnFontPick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuFlyoutItem { Tag: string value }) return;
+        var s = AppServices.Settings;
+        s.ReaderFont = value;
+        s.Save();
+        ShowFontName(value);
+        Post(new JsonObject { ["type"] = "prefs", ["prefs"] = Prefs() });
+    }
+
+    private void ShowFontName(string value) => FontLabel.Text = value switch
+    {
+        "book" => "The book's own font",
+        "serif" => "Serif (Georgia)",
+        "sans" => "Sans-serif (Segoe UI)",
+        _ => value,
+    };
+
+    /// <summary>The font families this PC has — DirectWrite's own list, through Win2D.</summary>
+    private static IEnumerable<string> InstalledFontFamilies()
+    {
+        var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var family in CanvasTextFormat.GetSystemFontFamilies()) names.Add(family);
+        }
+        catch
+        {
+        }
+        return names;
+    }
 
     private void OnFlowClick(object sender, RoutedEventArgs e)
     {

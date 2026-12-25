@@ -23,6 +23,8 @@ const FONTS = {
     serif: `Georgia, Cambria, 'Times New Roman', serif`,
     sans: `'Segoe UI', 'Noto Sans', Arial, sans-serif`,
 }
+// A name the presets do not know is a family found on this PC: quote it for CSS.
+const fontCss = (name) => FONTS[name] ?? (name && name !== 'book' ? `"${String(name).replace(/["\\]/g, '')}", serif` : null)
 // Tight is tighter than the 1.2 most converted books set for themselves.
 const SPACING = { tight: 1.15, wide: 1.85, extra: 2.2 }
 const WIDTHS = { narrow: '560px', medium: '720px', wide: '960px' }
@@ -48,7 +50,7 @@ const css = () => {
     ` : `
         html { background: ${t.bg}; }
     `
-    const font = FONTS[prefs.font]
+    const font = fontCss(prefs.font)
     const spacing = SPACING[prefs.spacing]
     return `
         @namespace epub "http://www.idpf.org/2007/ops";
